@@ -1,0 +1,24 @@
+const intro=document.getElementById('intro'),party=document.getElementById('party');
+const confetti=(n=90)=>{const icons=['✦','♡','✧','🎉','🎀','✨','🌸'];for(let i=0;i<n;i++){let e=document.createElement('span');e.className='confetti';e.textContent=icons[Math.floor(Math.random()*icons.length)];e.style.left=Math.random()*100+'vw';e.style.fontSize=(12+Math.random()*20)+'px';e.style.animationDelay=Math.random()*1.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}};
+document.getElementById('enterBtn').onclick=()=>{intro.classList.add('exit');setTimeout(()=>{intro.classList.add('hidden');party.classList.remove('hidden');window.scrollTo(0,0);confetti(120)},850)};
+document.getElementById('surpriseBtn').onclick=()=>{document.getElementById('quiz').scrollIntoView({behavior:'smooth'});confetti(30)};
+const qs=[
+{q:'Your phone rings at 2 AM. What do you do?',a:['Pick up. The gossip better be urgent.','Decline and send “text me everything”.','Answer and accidentally talk till sunrise.'],f:['Correct. Emergency gossip protocol activated. 😂','Efficient queen behaviour. We respect it.','A whole podcast episode. Iconic.']},
+{q:'Choose your ideal birthday superpower.',a:['Unlimited cake with zero crumbs.','Knowing every bit of gossip instantly.','Pausing time during the best moments.'],f:['A scientifically excellent choice. 🍰','The intelligence network is thriving. 🤫','Soft moments on replay. Beautiful choice. 💗']},
+{q:'What is the official friendship language?',a:['Random texts with no context.','Calls that start with “one thing…”','Sending screenshots and saying “LOOK”.'],f:['A timeless classic.','The “one thing” call is never one thing. 😭','A complete and trusted communication system.']}
+];
+let qi=0;
+function loadQ(){let q=qs[qi];document.getElementById('qCount').textContent=`QUESTION ${qi+1} / ${qs.length}`;document.getElementById('question').textContent=q.q;document.getElementById('feedback').textContent='';document.getElementById('nextQ').classList.add('hidden');let box=document.getElementById('answers');box.innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=a;b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('selected');document.getElementById('feedback').textContent=q.f[i];document.getElementById('nextQ').classList.remove('hidden')};box.appendChild(b)})}
+loadQ();
+document.getElementById('nextQ').onclick=()=>{qi++;if(qi<qs.length)loadQ();else{document.querySelector('.quiz-card').classList.add('hidden');document.getElementById('quizResult').classList.remove('hidden');confetti(40)}};
+let blown=0;document.querySelectorAll('.candles button').forEach(b=>b.onclick=()=>{if(!b.classList.contains('off')){b.classList.add('off');b.textContent='💨';blown++;if(blown===3){document.getElementById('wishMsg').classList.remove('hidden');document.getElementById('finalParty').classList.remove('hidden');confetti(50)}}});
+document.getElementById('finalParty').onclick=()=>{document.getElementById('modal').classList.remove('hidden');confetti(150)};
+document.getElementById('closeModal').onclick=()=>document.getElementById('modal').classList.add('hidden');
+document.getElementById('partyAgain').onclick=()=>{confetti(180);document.getElementById('modal').classList.add('hidden')};
+document.getElementById('topBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// Original instrumental party loop generated in-browser. No external/copyrighted recording.
+let ctx=null, master=null, timer=null, music=false, step=0;
+const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+function playNote(){if(!ctx||!music)return;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.value=notes[step%notes.length];gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.055,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.28);osc.connect(gain);gain.connect(master);osc.start();osc.stop(ctx.currentTime+.3);if(step%4===0){const bass=ctx.createOscillator(),bg=ctx.createGain();bass.type='sine';bass.frequency.value=notes[(step+8)%notes.length]/2;bg.gain.setValueAtTime(.0001,ctx.currentTime);bg.gain.exponentialRampToValueAtTime(.035,ctx.currentTime+.03);bg.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.35);bass.connect(bg);bg.connect(master);bass.start();bass.stop(ctx.currentTime+.36)}step++}
+document.getElementById('musicBtn').onclick=async()=>{const btn=document.getElementById('musicBtn');if(!music){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();master=ctx.createGain();master.gain.value=.65;master.connect(ctx.destination);music=true;playNote();timer=setInterval(playNote,310);btn.textContent='♫ PARTY MUSIC: ON'}else{music=false;clearInterval(timer);btn.textContent='♫ PLAY PARTY MUSIC'}};
